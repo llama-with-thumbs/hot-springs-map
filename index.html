@@ -3,7 +3,8 @@
   <head>
     <meta charset="utf-8" />
     <title>Hot Spring Finder</title>
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="description" content="Interactive map of 10,000+ hot springs worldwide, from the NOAA thermal springs list and OpenStreetMap." />
     <link rel="icon" type="image/png" href="favicon.png" />
     <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" />
     <link rel="stylesheet" href="styles.css" />
@@ -18,19 +19,33 @@
       <div class="map-section">
         <div id="map"></div>
         <div id="legend" class="map-legend collapsed">
-          <div class="legend-header">
+          <div class="legend-header" id="legend-header">
             <span class="legend-title">Legend</span>
             <span id="legend-toggle" class="legend-toggle">&#9654;</span>
           </div>
           <div class="legend-content">
-            <div><b>TF</b>: Max surface temp (&deg;F; B=boiling, H=hot, W=warm)</div>
-            <div><b>TC</b>: Max surface temp (&deg;C; B=boiling, H=hot, W=warm)</div>
-            <div><b>AMS</b>: 1:250,000 AMS Maps</div>
-            <div><b>USGS quadrangle</b>: 15&#8209; or 7.5&#8209;minute quad</div>
+            <div class="legend-scale">
+              <span class="legend-swatch" style="background:#2166ac"></span> 50&deg;F
+              <span class="legend-bar"></span>
+              200&deg;F <span class="legend-swatch" style="background:#b2182b"></span>
+            </div>
+            <div><span class="legend-swatch" style="background:#4caf50"></span> Temperature unknown</div>
+            <div><span class="legend-swatch" style="background:#67a9cf"></span> Warm &middot;
+              <span class="legend-swatch" style="background:#ef8a62"></span> Hot &middot;
+              <span class="legend-swatch" style="background:#b2182b"></span> Boiling (NOAA classes)</div>
+            <div class="legend-note">Max surface temperatures. Sources: NOAA/NGDC (US, 1980s) and OpenStreetMap (worldwide).</div>
           </div>
         </div>
+        <div class="mobile-fabs">
+          <button id="fab-near" class="fab" type="button" aria-label="Springs near me" title="Springs near me">&#9678;</button>
+          <button id="fab-sheet" class="fab fab-primary" type="button" aria-controls="sheet" aria-expanded="false">Search &amp; filters</button>
+        </div>
       </div>
-      <aside class="search-section">
+      <aside class="search-section" id="sheet" aria-label="Search and filters">
+        <div class="sheet-header">
+          <span class="sheet-handle" aria-hidden="true"></span>
+          <button id="sheet-close" type="button" aria-label="Close panel">&times;</button>
+        </div>
         <div class="theme-toggle-row">
           <div id="theme-toggle" class="theme-switch" role="button" tabindex="0" title="Toggle dark mode" aria-label="Toggle dark mode">
             <span class="theme-switch-knob"></span>
@@ -40,9 +55,13 @@
         </div>
         <label id="search-label" for="search">Search springs by name</label>
         <div class="search-row">
-          <input id="search" type="text" placeholder="Type a spring name…" autocomplete="off" />
-          <button id="search-clear" title="Clear search" tabindex="-1">&times;</button>
+          <input id="search" type="text" placeholder="Type a spring name…" autocomplete="off" enterkeyhint="search" />
+          <button id="search-clear" type="button" title="Clear search" aria-label="Clear search" tabindex="-1">&times;</button>
           <button id="search-btn" type="button">Search</button>
+        </div>
+        <div class="near-row">
+          <button id="near-btn" type="button" title="Show the 10 springs nearest to you">&#9678; Near me</button>
+          <span id="result-count" class="result-count" aria-live="polite"></span>
         </div>
         <div id="search-results"></div>
         <div class="temp-filter">
@@ -51,8 +70,8 @@
           </div>
           <div class="unit-codes-row">
             <div class="unit-selector">
-              <label><input type="radio" name="temp-unit" value="TF" checked /> &deg;F</label>
-              <label><input type="radio" name="temp-unit" value="TC" /> &deg;C</label>
+              <label><input type="radio" name="temp-unit" value="temp_f" checked /> &deg;F</label>
+              <label><input type="radio" name="temp-unit" value="temp_c" /> &deg;C</label>
             </div>
             <div class="codes-selector">
               <label><input type="checkbox" name="temp-code" value="W" checked /> Warm</label>
@@ -69,17 +88,24 @@
             </div>
           </div>
           <div class="slider-label">Selected: <span id="temp-range-display"></span></div>
+          <div class="source-row">
+            <span class="source-heading"><strong>Show</strong></span>
+            <label><input type="checkbox" name="source" value="noaa" checked /> NOAA</label>
+            <label><input type="checkbox" name="source" value="osm" checked /> OpenStreetMap</label>
+            <label><input type="checkbox" id="show-unknown" checked /> Temperature unknown</label>
+          </div>
         </div>
-        <div class="github-link-container">
-          <a
-            class="github-link"
-            href="https://github.com/llama-with-thumbs/hot-springs-map#readme"
-            target="_blank"
-            rel="noopener">
+        <footer class="site-footer">
+          <div class="data-attribution">
+            Spring data: <a href="https://www.ngdc.noaa.gov/" target="_blank" rel="noopener">NOAA/NGDC Thermal Springs List</a> (public domain)
+            &middot; &copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors,
+            <a href="https://opendatacommons.org/licenses/odbl/" target="_blank" rel="noopener">ODbL</a>
+          </div>
+          <a class="github-link" href="https://github.com/llama-with-thumbs/hot-springs-map#readme" target="_blank" rel="noopener">
             <img src="github-mark.png" alt="GitHub Logo" />
             Project on GitHub
           </a>
-        </div>
+        </footer>
       </aside>
     </div>
     <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
