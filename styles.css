@@ -798,6 +798,17 @@ body.dark .github-link img {
     background: var(--accent);
     color: #fff;
   }
+  .count-chip {
+    padding: 4px 10px;
+    border-radius: 12px;
+    background: var(--sidebar-bg);
+    color: var(--text-muted);
+    font-size: 0.8rem;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+  }
+  .count-chip:empty {
+    display: none;
+  }
 
   /* Map controls and legend */
   .maplibregl-ctrl-group button {
@@ -809,9 +820,12 @@ body.dark .github-link img {
     padding: 0 14px;
     font-size: 0.9rem;
   }
+  /* Legend moves under the zoom buttons: the bottom edge belongs to the
+     attribution bar, which MapLibre shows expanded until the first pan. */
   .map-legend {
-    bottom: calc(12px + env(safe-area-inset-bottom));
-    left: 12px;
+    top: 160px;
+    bottom: auto;
+    left: 10px;
     width: 190px;
     max-width: calc(100% - 100px);
     font-size: 0.9em;

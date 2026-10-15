@@ -230,26 +230,27 @@ function addSpringsLayer() {
   if (currentFilter) map.setFilter("hot-springs", currentFilter);
 }
 
-map.on("load", function () {
-  fetch("hot_springs.geojson")
-    .then(function (r) { return r.json(); })
-    .then(function (data) {
-      geojsonData = data;
-      allFeatures = data.features;
-      allFeatures.forEach(function (f) { byId[f.properties.id] = f; });
-      addSpringsLayer();
-      applyFilters();
-    })
-    .catch(function () {
-      document.getElementById("search-results").innerHTML = "<div>Could not load spring data.</div>";
-    });
-});
+// Fetch the data immediately (in parallel with the map style); add the layer
+// once both are ready (see style.load below).
+var styleReady = false;
+fetch("hot_springs.geojson")
+  .then(function (r) { return r.json(); })
+  .then(function (data) {
+    geojsonData = data;
+    allFeatures = data.features;
+    allFeatures.forEach(function (f) { byId[f.properties.id] = f; });
+    if (styleReady) addSpringsLayer();
+    applyFilters();
+  })
+  .catch(function () {
+    document.getElementById("search-results").innerHTML = "<div>Could not load spring data.</div>";
+  });
 
-// Re-add layer after a style switch (Street <-> Satellite)
-map.on("styledata", function () {
-  if (geojsonData && !map.getSource("hot-springs")) {
-    try { addSpringsLayer(); } catch (e) { /* style not ready yet */ }
-  }
+// Fires once the base style is parsed, and again after every setStyle()
+// (Street <-> Satellite), so the springs layer is (re)added in both cases.
+map.on("style.load", function () {
+  styleReady = true;
+  addSpringsLayer();
 });
 
 // --------------------------------------------------------------- filters --
@@ -295,8 +296,8 @@ function applyFilters() {
   for (var i = 0; i < allFeatures.length; i++) {
     if (passesFilter(allFeatures[i].properties, idSet)) n++;
   }
-  document.getElementById("result-count").textContent =
-    allFeatures.length ? n.toLocaleString() + " of " + allFeatures.length.toLocaleString() + " springs" : "";
+  var text = allFeatures.length ? n.toLocaleString() + " of " + allFeatures.length.toLocaleString() + " springs" : "";
+  document.querySelectorAll(".result-count").forEach(function (el) { el.textContent = text; });
 }
 
 // ----------------------------------------------------- hover / selection --
