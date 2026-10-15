@@ -47,7 +47,9 @@ in commit dfeeece) + Ion.RangeSlider/jQuery, all from CDNs. Flat layout:
 ## State as of 2026-10-14
 Branch `rework-2026-10` committed, not pushed: 10,089 springs (1,661 NOAA +
 8,428 OSM), mobile bottom sheet, source/unknown-temp filters, Near me.
-Not browser-tested — reviewed by reading only.
+Verified by headless-Chrome CDP screenshots at 390x844 / 768x1024 / 1366x800
+(script: scratchpad shoot.mjs; `--screenshot` alone is useless: min window
+width ~540px and virtual time starves the GeoJSON worker). No real-phone test yet.
 
 ## Next step
 Open the branch on a phone and desktop, fix what breaks, merge to master.
